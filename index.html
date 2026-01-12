@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>AI Ism Ma'nosi</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+/* ===== GLOBAL ===== */
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  color: white;
+}
+
+/* ===== TUNGI OSMON ===== */
+.sky {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+  z-index: -3;
+}
+
+/* ===== YULDUZLAR ===== */
+.stars, .stars2, .stars3 {
+  position: fixed;
+  inset: 0;
+  animation: moveStars linear infinite;
+  z-index: -2;
+}
+
+.stars {
+  background: radial-gradient(1px 1px at 20px 30px, #fff, transparent);
+  background-size: 300px 300px;
+  animation-duration: 120s;
+}
+
+.stars2 {
+  background: radial-gradient(1px 1px at 100px 150px, #aaa, transparent);
+  background-size: 400px 400px;
+  animation-duration: 180s;
+}
+
+.stars3 {
+  background: radial-gradient(2px 2px at 200px 80px, #fff, transparent);
+  background-size: 600px 600px;
+  animation-duration: 240s;
+}
+
+@keyframes moveStars {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-2000px); }
+}
+
+/* ===== UI ===== */
+.wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  width: 90%;
+  max-width: 420px;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(16px);
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 0 30px rgba(255,230,0,0.6);
+}
+
+h2 {
+  text-align: center;
+  color: #ffe600;
+  text-shadow: 0 0 15px #ffe600;
+}
+
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+}
+
+input {
+  background: #0c1222;
+  color: white;
+}
+
+button {
+  background: #ffe600;
+  color: #000;
+  font-weight: bold;
+  box-shadow: 0 0 25px #ffe600;
+  cursor: pointer;
+}
+
+#result {
+  margin-top: 15px;
+  background: rgba(255,255,255,0.1);
+  padding: 12px;
+  border-radius: 10px;
+  white-space: pre-line;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div class="sky"></div>
+<div class="stars"></div>
+<div class="stars2"></div>
+<div class="stars3"></div>
+
+<!-- MINI APP -->
+<div class="wrapper">
+  <div class="card">
+    <h2>🌌 AI Ism Ma'nosi</h2>
+
+    <input id="name" placeholder="Masalan: Ali">
+    <button onclick="search()">QIDIRISH</button>
+
+    <div id="result">✨ Natija shu yerda chiqadi</div>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+async function search() {
+  const name = document.getElementById("name").value.trim();
+  const result = document.getElementById("result");
+
+  if (!name) {
+    tg.showAlert("Ism kiriting!");
+    return;
+  }
+
+  result.innerText = "🤖 AI qidiryapti...";
+
+  try {
+    const res = await fetch("/.netlify/functions/nameMeaning", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name })
+    });
+
+    const data = await res.json();
+
+    if (data.result) {
+      result.innerText = "📖 " + data.result;
+    } else {
+      result.innerText = "❌ Natija topilmadi";
+    }
+
+  } catch (e) {
+    result.innerText = "❌ Server bilan aloqa yo‘q";
+  }
+}
+</script>
+
+</body>
+</html>
